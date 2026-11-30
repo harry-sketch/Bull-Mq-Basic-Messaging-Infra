@@ -2,7 +2,8 @@ import "dotenv/config";
 import cors from "cors";
 
 import express from "express";
-import { emailQueue } from "./queue";
+import { emailQueue } from "./queue/email-queue";
+import { notificationsQueue } from "./queue/notifications-queue";
 
 const main = () => {
   const app = express();
@@ -28,7 +29,29 @@ const main = () => {
 
     res
       .status(200)
-      .json({ message: `Email added in Queue with job:${job?.id}` });
+      .json({ message: `Emails added in Queue with job:${job?.id}` });
+  });
+
+  app.post("/notifications", async (req, res) => {
+    const job = await notificationsQueue.add(
+      "notifications",
+      {
+        name: req.body.name,
+        description: req.body.description,
+      },
+      {
+        attempts: 3,
+        backoff: {
+          type: "exponential",
+          delay: 3000,
+          jitter: 1500,
+        },
+      },
+    );
+
+    res
+      .status(200)
+      .json({ message: `Nofitcations added in Queue with job:${job?.id}` });
   });
 
   app.listen(process.env.PORT, () =>

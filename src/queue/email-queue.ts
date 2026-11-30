@@ -1,9 +1,9 @@
 import { Queue, QueueEvents } from "bullmq";
-import { connection, EMAIL_QUEUE } from "./constants";
+import { channels, connection } from "../constants";
 
-export const emailQueue = new Queue(EMAIL_QUEUE, { connection });
+export const emailQueue = new Queue(channels.EMAIL_QUEUE, { connection });
 
-const emailQueueEvents = new QueueEvents(EMAIL_QUEUE);
+const emailQueueEvents = new QueueEvents(channels.EMAIL_QUEUE);
 
 emailQueueEvents.on("waiting", ({ jobId }) => {
   console.log(`A jod is waiting with jobId:${jobId}`);

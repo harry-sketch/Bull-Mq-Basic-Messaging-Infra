@@ -1,9 +1,9 @@
 import { Worker } from "bullmq";
-import { connection, EMAIL_QUEUE } from "./constants";
-import { sleep } from "./helpers";
+import { channels, connection } from "../constants";
+import { sleep } from "../helpers";
 
-const worker = new Worker(
-  EMAIL_QUEUE,
+const emailWorker = new Worker(
+  channels.EMAIL_QUEUE,
   async (job) => {
     console.log(`Processing Email Job ---> ${job.id} ${job.name} ${job.data}`);
 
@@ -20,10 +20,10 @@ const worker = new Worker(
   },
 );
 
-worker.on("completed", (job) => {
+emailWorker.on("completed", (job) => {
   console.log(`JOb Completed ---> ${job.id} ${job.data}`);
 });
 
-worker.on("failed", (job, err) => {
+emailWorker.on("failed", (job, err) => {
   console.log(`Job Failed ----> ${job?.id} ${job?.data} ${err}`);
 });
